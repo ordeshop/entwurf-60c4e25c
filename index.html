@@ -1,20 +1,18 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Entwurf</title>
-<style>body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px;font:17px/1.5 system-ui,sans-serif;color:#0B1B45;background:#fff;text-align:center;padding:24px}i{display:block;width:180px;height:3px;border-radius:3px;background:#DCE6FB;overflow:hidden}i:after{content:"";display:block;height:100%;width:var(--p,0%);background:#2F56D9;transition:width .2s}</style></head>
-<body><p id="t">Entwurf lädt</p><i id="b"></i><script>
+<style>body{margin:0;min-height:100svh;display:grid;place-content:center;font:17px/1.5 system-ui,sans-serif;color:#0B1B45;background:#F3F7FE;text-align:center;padding:24px}</style></head>
+<body><p id="t">Entwurf lädt</p><script>
 (async function(){
-var t=document.getElementById('t'),b=document.getElementById('b'),K='entwurf'+location.pathname,h=location.hash.slice(1),k=h.length===43?h:null;
-try{if(k)localStorage.setItem(K,k);else k=localStorage.getItem(K)}catch(e){}
-if(!k){b.remove();t.textContent='Bitte den vollständigen Link öffnen.';return}
-if(h===k)history.replaceState(null,'',location.pathname+location.search);
-function roh(s){s=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,function(c){return c.charCodeAt(0)})}
+var t=document.getElementById('t'),h=location.hash.slice(1),k=h.length===43?h:null;
+if(k)history.replaceState(null,'',location.pathname);
+if(!('serviceWorker' in navigator)||!window.crypto||!crypto.subtle){t.textContent='Bitte den Link in Safari oder Chrome öffnen.';return}
 try{
-var key=await crypto.subtle.importKey('raw',roh(k),'AES-GCM',false,['decrypt']);
-async function hol(u,f){var r=await fetch(u);if(!r.ok)throw 0;var n=+r.headers.get('content-length')||0,l=r.body.getReader(),c=[],g=0,x;while(!(x=await l.read()).done){c.push(x.value);g+=x.value.length;if(f&&n)f(g/n)}
-var a=new Uint8Array(await new Blob(c).arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.subarray(12))}
-var s=await hol('s.bin',function(p){b.style.setProperty('--p',Math.min(100,p*100)+'%')});
-var html=await new Response(new Blob([s]).stream().pipeThrough(new DecompressionStream('gzip'))).text();s=null;
-window.VOLL={};
-document.open();document.write(html);document.close();html=null;
-['nachtschwarm','senmi','ikea','maps','wikipedia'].reduce(function(v,n,i){return v.then(function(){return hol('f'+i+'.bin')}).then(function(d){VOLL[n]=URL.createObjectURL(new Blob([d],{type:'video/mp4'}))}).catch(function(){})},new Promise(function(r){setTimeout(r,6000)}));
-}catch(e){b.remove();t.textContent='Der Entwurf konnte nicht geladen werden. Bitte den vollständigen Link noch einmal öffnen.'}
+ if(k){var s=atob(k.replace(/-/g,'+').replace(/_/g,'/')),roh=Uint8Array.from(s,function(c){return c.charCodeAt(0)}),key=await crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
+  var v=new Uint8Array(await(await fetch('v.bin',{cache:'no-store'})).arrayBuffer());await crypto.subtle.decrypt({name:'AES-GCM',iv:v.slice(0,12)},key,v.subarray(12));
+  await new Promise(function(ok,nein){var r=indexedDB.open('entwurf',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onerror=nein;r.onsuccess=function(){var x=r.result.transaction('k','readwrite');x.objectStore('k').put(roh,'k');x.oncomplete=ok;x.onerror=nein}})}
+ var reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await reg.update().catch(function(){});await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await new Promise(function(r){navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,4000)});
+ var gut=false;for(var i=0;i<4&&!gut;i++){var p=await fetch('s/').catch(function(){});gut=p&&p.ok&&p.headers.get('x-entwurf')==='1';if(!gut)await new Promise(function(r){setTimeout(r,700)})}
+ if(!gut){if(!/[?]n/.test(location.search)&&!navigator.serviceWorker.controller){location.replace('?n');return}throw 0}
+ location.replace('s/')
+}catch(e){t.textContent='Bitte den vollständigen Link noch einmal öffnen, am besten in Safari oder Chrome.'}
 })()</script></body></html>
